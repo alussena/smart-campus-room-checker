@@ -26,6 +26,13 @@ class BaselineTests(unittest.TestCase):
         ok, _ = checker.check_availability("B202", T(12), 121, NOW)
         self.assertFalse(ok)
 
+        def test_duration_121_message_is_specific(self):
+        """Issue #2: message must name the limit (AC6)."""
+        ok, msg = checker.check_availability("B202", T(12), 121, NOW)
+        self.assertFalse(ok)
+        self.assertIn("120", msg)
+        self.assertIn("121", msg)
+
     def test_overlap_unavailable(self):
         ok, _ = checker.check_availability("A101", T(10, 30), 30, NOW)
         self.assertFalse(ok)

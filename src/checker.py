@@ -16,8 +16,11 @@ def validate_request(start, duration, now=None):
     now = now or datetime.now()
     if start <= now:
         return False, "Start time must be in the future."
-    if duration <= 0 or duration > MAX_DURATION:
-        return False, "Invalid duration."
+        if duration > MAX_DURATION:
+        return False, (f"Duration {duration} minutes exceeds the maximum of "
+                       f"{MAX_DURATION} minutes. Please choose 1-{MAX_DURATION} minutes.")
+    if duration <= 0:
+        return False, "Duration must be at least 1 minute."
     return True, "OK"
 
 
@@ -33,3 +36,12 @@ def check_availability(room, start, duration, now=None):
         if start < b_end and b_start < end:  # strict overlap; adjacent allowed
             return False, "Room is already booked for this time."
     return True, "Room is available."
+
+    def test_duration_zero_message_is_specific(self):
+        ok, msg = checker.check_availability("B202", T(12), 0, NOW)
+        self.assertFalse(ok)
+        self.assertIn("at least 1", msg)
+
+    def test_duration_1_accepted(self):
+        ok, _ = checker.check_availability("B202", T(12), 1, NOW)
+        self.assertTrue(ok)
