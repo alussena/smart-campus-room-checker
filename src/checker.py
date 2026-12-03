@@ -16,7 +16,10 @@ def validate_request(start, duration, now=None):
     now = now or datetime.now()
     if start <= now:
         return False, "Start time must be in the future."
-    if duration <= 0 or duration > MAX_DURATION:
+        if duration > MAX_DURATION:
+        return False, (f"Duration {duration} minutes exceeds the maximum of "
+                       f"{MAX_DURATION} minutes. Please choose 1-{MAX_DURATION} minutes.")
+    if duration <= 0:
         return False, "Invalid duration."
     return True, "OK"
 
